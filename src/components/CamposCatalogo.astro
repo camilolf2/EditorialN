@@ -1,0 +1,154 @@
+---
+import { CAMPOS } from '../lib/catalogo.js';
+
+interface Props {
+	item?: Record<string, any>;
+	prefijo?: string;
+	entidades?: Record<string, any[]>;
+	items?: any[];
+}
+
+const { item = {}, prefijo = 'campo', entidades = {}, items = [] } = Astro.props;
+
+const claseControl =
+	'w-full border border-ink/30 bg-transparent px-3 py-2 font-serif text-base outline-none transition-colors focus:border-accent';
+const claseMultiple = `${claseControl} min-h-28`;
+
+function listaEntidad(clave: string) {
+	return Array.isArray(entidades[clave]) ? entidades[clave] : [];
+}
+---
+
+<div class="grid gap-5 sm:grid-cols-2">
+	{
+		CAMPOS.map((campo) => {
+			const id = `${prefijo}-${campo.clave}`;
+			const anchoCompleto = ['textarea', 'entidades', 'articulos'].includes(campo.tipo);
+			const multiple = campo.tipo === 'entidades' || campo.tipo === 'articulos';
+			const seleccionados = Array.isArray(item[campo.clave])
+				? item[campo.clave].map(String)
+				: [];
+
+			if (campo.tipo === 'checkbox') {
+				return (
+					<div class="flex items-center gap-3 sm:col-span-2">
+						<input
+							type="checkbox"
+							id={id}
+							name={campo.clave}
+							data-campo={campo.clave}
+							checked={Boolean(item[campo.clave])}
+							class="h-4 w-4 accent-accent"
+						/>
+						<label for={id} class="text-xs uppercase tracking-[0.18em]">
+							{campo.etiqueta}
+						</label>
+					</div>
+				);
+			}
+
+			if (campo.tipo === 'textarea') {
+				return (
+					<div class:list={['flex flex-col gap-2', anchoCompleto && 'sm:col-span-2']}>
+						<label for={id} class="text-xs uppercase tracking-[0.18em]">
+							{campo.etiqueta}
+							{campo.obligatorio && <span class="text-accent"> *</span>}
+						</label>
+						<textarea
+							id={id}
+							name={campo.clave}
+							data-campo={campo.clave}
+							rows="3"
+							required={campo.obligatorio}
+							class={claseControl}
+						>{item[campo.clave] ?? ''}</textarea>
+						{campo.ayuda && <p class="text-[10px] uppercase tracking-[0.12em] text-muted">{campo.ayuda}</p>}
+					</div>
+				);
+			}
+
+			if (campo.tipo === 'entidad' || campo.tipo === 'entidades') {
+				const opciones = listaEntidad(campo.entidad ?? '');
+
+				return (
+					<div class:list={['flex flex-col gap-2', anchoCompleto && 'sm:col-span-2']}>
+						<label for={id} class="text-xs uppercase tracking-[0.18em]">
+							{campo.etiqueta}
+						</label>
+						<select
+							id={id}
+							name={campo.clave}
+							data-campo={campo.clave}
+							data-multiple={multiple ? 'true' : undefined}
+							multiple={multiple}
+							size={multiple ? 4 : undefined}
+							class={multiple ? claseMultiple : claseControl}
+						>
+							{!multiple && <option value="">— Seleccionar —</option>}
+							{opciones.map((opcion) => (
+								<option
+									value={opcion.id}
+									selected={
+										multiple
+											? seleccionados.includes(String(opcion.id))
+											: String(item[campo.clave] ?? '') === String(opcion.id)
+									}
+								>
+									{opcion.nombre}
+								</option>
+							))}
+						</select>
+						{campo.ayuda && <p class="text-[10px] uppercase tracking-[0.12em] text-muted">{campo.ayuda}</p>}
+					</div>
+				);
+			}
+
+			if (campo.tipo === 'articulos') {
+				const opciones = items.filter((otro) => otro.id !== item.id);
+
+				return (
+					<div class="flex flex-col gap-2 sm:col-span-2">
+						<label for={id} class="text-xs uppercase tracking-[0.18em]">
+							{campo.etiqueta}
+						</label>
+						<select
+							id={id}
+							name={campo.clave}
+							data-campo={campo.clave}
+							data-multiple="true"
+							multiple
+							size="4"
+							class={claseMultiple}
+						>
+							{opciones.map((opcion) => (
+								<option value={opcion.id} selected={seleccionados.includes(String(opcion.id))}>
+									{opcion.titulo}
+								</option>
+							))}
+						</select>
+						{campo.ayuda && <p class="text-[10px] uppercase tracking-[0.12em] text-muted">{campo.ayuda}</p>}
+					</div>
+				);
+			}
+
+			return (
+				<div class:list={['flex flex-col gap-2', anchoCompleto && 'sm:col-span-2']}>
+					<label for={id} class="text-xs uppercase tracking-[0.18em]">
+						{campo.etiqueta}
+						{campo.obligatorio && <span class="text-accent"> *</span>}
+					</label>
+					<input
+						type={campo.tipo}
+						id={id}
+						name={campo.clave}
+						data-campo={campo.clave}
+						value={item[campo.clave] ?? ''}
+						required={campo.obligatorio}
+						class={claseControl}
+					/>
+					{campo.ayuda && <p class="text-[10px] uppercase tracking-[0.12em] text-muted">{campo.ayuda}</p>}
+				</div>
+			);
+		})
+	}
+</div>

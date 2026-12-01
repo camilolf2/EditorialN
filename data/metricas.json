@@ -1,0 +1,139 @@
+{
+  "fuente": "analitica-externa",
+  "actualizado": "2026-12-01T13:32:15.820Z",
+  "registros": [
+    {
+      "contenidoId": "manual-de-tipografia",
+      "lecturas": 1180,
+      "descargas": 94,
+      "valoracion": 3.6,
+      "ultimaLectura": "2026-01-01"
+    },
+    {
+      "contenidoId": "archivos-que-respiran",
+      "lecturas": 1612,
+      "descargas": 177,
+      "valoracion": 4.2,
+      "ultimaLectura": "2026-08-06"
+    },
+    {
+      "contenidoId": "curso-edicion-digital",
+      "lecturas": 1991,
+      "descargas": 279,
+      "valoracion": 2.6,
+      "ultimaLectura": "2026-04-11"
+    },
+    {
+      "contenidoId": "podcast-la-forma-de-mirar",
+      "lecturas": 2582,
+      "descargas": 439,
+      "valoracion": 3.2,
+      "ultimaLectura": "2026-11-16"
+    },
+    {
+      "contenidoId": "antologia-margenes",
+      "lecturas": 2590,
+      "descargas": 233,
+      "valoracion": 3.8,
+      "ultimaLectura": "2026-07-21"
+    },
+    {
+      "contenidoId": "la-ciudad-como-texto",
+      "lecturas": 3075,
+      "descargas": 369,
+      "valoracion": 4.7,
+      "ultimaLectura": "2026-03-26"
+    },
+    {
+      "contenidoId": "guia-de-ritmo-editorial",
+      "lecturas": 3613,
+      "descargas": 542,
+      "valoracion": 3,
+      "ultimaLectura": "2026-10-03"
+    },
+    {
+      "contenidoId": "entrevista-el-oficio-de-indexar",
+      "lecturas": 216,
+      "descargas": 39,
+      "valoracion": 3.6,
+      "ultimaLectura": "2026-06-08"
+    },
+    {
+      "contenidoId": "informe-de-lectura-2026",
+      "lecturas": 171,
+      "descargas": 17,
+      "valoracion": 4.4,
+      "ultimaLectura": "2026-02-13"
+    },
+    {
+      "contenidoId": "atlas-de-voces",
+      "lecturas": 4273,
+      "descargas": 555,
+      "valoracion": 4.9,
+      "ultimaLectura": "2026-09-18"
+    },
+    {
+      "contenidoId": "el-libro-como-objeto",
+      "lecturas": 770,
+      "descargas": 123,
+      "valoracion": 3.2,
+      "ultimaLectura": "2026-05-23"
+    },
+    {
+      "contenidoId": "notas-sobre-el-color",
+      "lecturas": 1149,
+      "descargas": 92,
+      "valoracion": 4.1,
+      "ultimaLectura": "2026-01-28"
+    },
+    {
+      "contenidoId": "bajo-el-linoleo",
+      "lecturas": 1263,
+      "descargas": 139,
+      "valoracion": 4.8,
+      "ultimaLectura": "2026-08-05"
+    },
+    {
+      "contenidoId": "diccionario-de-margenes",
+      "lecturas": 2066,
+      "descargas": 289,
+      "valoracion": 2.8,
+      "ultimaLectura": "2026-04-10"
+    },
+    {
+      "contenidoId": "calendario-editorial-2027",
+      "lecturas": 2551,
+      "descargas": 434,
+      "valoracion": 3.8,
+      "ultimaLectura": "2026-11-15"
+    },
+    {
+      "contenidoId": "la-pausa-como-metodo",
+      "lecturas": 2665,
+      "descargas": 240,
+      "valoracion": 4.4,
+      "ultimaLectura": "2026-07-20"
+    },
+    {
+      "contenidoId": "archivo-sonoro-de-la-revista",
+      "lecturas": 3468,
+      "descargas": 416,
+      "valoracion": 2.8,
+      "ultimaLectura": "2026-03-25"
+    },
+    {
+      "contenidoId": "manual-de-correccion",
+      "lecturas": 3423,
+      "descargas": 513,
+      "valoracion": 3.4,
+      "ultimaLectura": "2026-10-02"
+    },
+    {
+      "contenidoId": "contenido-retirado-2019",
+      "lecturas": 74,
+      "descargas": 3,
+      "valoracion": 3.1,
+      "ultimaLectura": "2025-04-12"
+    }
+  ]
+}

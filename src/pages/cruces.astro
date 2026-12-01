@@ -1,0 +1,388 @@
+---
+import '../styles/global.css';
+import { resolverItem } from '../lib/catalogo.js';
+import { DIMENSIONES, celdasDestacadas, cruzar, unirFuentes } from '../lib/cruces.js';
+import { obtenerCatalogo, obtenerMetricas } from '../lib/catalogo-cliente.js';
+
+const { items, entidades } = await obtenerCatalogo(Astro.url.origin);
+const metricas = await obtenerMetricas(Astro.url.origin);
+const union = unirFuentes(items, metricas.registros, 'id', 'contenidoId');
+const filasUnion = union.unidos
+	.map((registro) => resolverItem(registro, entidades, items))
+	.sort((a, b) => (b.complemento?.lecturas ?? -1) - (a.complemento?.lecturas ?? -1));
+const claves = Object.keys(DIMENSIONES);
+
+const pedidaFila = Astro.url.searchParams.get('fila');
+const pedidaColumna = Astro.url.searchParams.get('columna');
+const fila = claves.includes(pedidaFila) ? pedidaFila : 'categoria';
+let columna = claves.includes(pedidaColumna) ? pedidaColumna : 'estado';
+if (columna === fila) columna = claves.find((clave) => clave !== fila);
+
+const cruce = cruzar(items, entidades, fila, columna);
+const destacadas = celdasDestacadas(cruce, 5);
+
+const claseSelect =
+	'w-full border border-ink/30 bg-paper px-3 py-2 font-serif text-base outline-none focus:border-accent';
+---
+
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="generator" content={Astro.generator} />
+		<meta name="description" content="Cruzamientos de datos del catálogo de PortalN." />
+		<title>Cruzamientos de datos — PortalN</title>
+	</head>
+
+	<body class="min-h-screen bg-paper font-sans text-ink antialiased">
+		<div class="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
+			<header class="border-b-4 border-double border-ink">
+				<div
+					class="flex items-center justify-between gap-4 border-b border-ink/25 py-3 text-[10px] uppercase tracking-[0.25em] text-muted sm:text-xs"
+				>
+					<a class="transition-colors hover:text-accent" href="/">← Volver a la portada</a>
+					<a class="transition-colors hover:text-accent" href="/cruzar">Cruzar fuentes</a>
+				</div>
+				<div class="py-10 text-center">
+					<a
+						href="/"
+						class="font-serif text-5xl font-black leading-none tracking-[-0.07em] sm:text-7xl"
+					>
+						Portal<span class="font-normal italic text-accent">N</span>
+					</a>
+					<p class="mt-3 text-[10px] uppercase tracking-[0.35em] text-muted sm:text-xs">
+						Cruzamientos de datos
+					</p>
+				</div>
+			</header>
+
+			<main>
+				<section class="border-b border-ink/25 py-10">
+					<p class="text-[11px] font-semibold uppercase tracking-[0.28em] text-accent">
+						Análisis · {items.length} contenidos
+					</p>
+					<h1 class="mt-3 font-serif text-4xl tracking-tight sm:text-5xl">
+						Cruzar dos dimensiones
+					</h1>
+					<p class="mt-4 max-w-2xl font-serif text-lg leading-relaxed text-muted">
+						Cada celda cuenta los contenidos que cumplen ambas dimensiones a la vez. Como un
+						contenido puede tener varias etiquetas, en esa dimensión sus filas pueden sumar más que
+						el total.
+					</p>
+
+					<form method="get" class="mt-8 grid gap-4 border-y border-ink/25 py-5 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+						<div class="flex flex-col gap-2">
+							<label for="fila" class="text-[10px] uppercase tracking-[0.2em] text-muted">Filas</label>
+							<select id="fila" name="fila" class={claseSelect}>
+								{
+									claves.map((clave) => (
+										<option value={clave} selected={clave === fila}>
+											{DIMENSIONES[clave].nombre}
+										</option>
+									))
+								}
+							</select>
+						</div>
+						<div class="flex flex-col gap-2">
+							<label for="columna" class="text-[10px] uppercase tracking-[0.2em] text-muted">Columnas</label>
+							<select id="columna" name="columna" class={claseSelect}>
+								{
+									claves.map((clave) => (
+										<option value={clave} selected={clave === columna}>
+											{DIMENSIONES[clave].nombre}
+										</option>
+									))
+								}
+							</select>
+						</div>
+						<button
+							type="submit"
+							class="border border-ink bg-ink px-5 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-paper transition-colors hover:border-accent hover:bg-accent"
+						>
+							Cruzar datos
+						</button>
+					</form>
+				</section>
+
+				<section class="py-12">
+					{
+						!cruce || cruce.filas.length === 0 ? (
+							<div class="border border-dashed border-ink/40 px-6 py-16 text-center">
+								<p class="font-serif text-2xl">No hay datos para cruzar.</p>
+							</div>
+						) : (
+							<>
+								<div class="overflow-x-auto">
+									<table class="w-full min-w-[560px] border-collapse">
+										<caption class="sr-only">
+											Cruce de {cruce.dimensionFila} por {cruce.dimensionColumna}
+										</caption>
+										<thead>
+											<tr class="border-b border-ink">
+												<th
+													scope="col"
+													class="sticky left-0 bg-paper py-3 pr-4 text-left align-bottom text-[10px] font-normal uppercase tracking-[0.18em] text-muted"
+												>
+													{cruce.dimensionFila} / {cruce.dimensionColumna}
+												</th>
+												{
+													cruce.columnas.map((columna) => (
+														<th
+															scope="col"
+															class="px-2 py-3 text-center align-bottom font-serif text-sm font-normal"
+														>
+															{columna.nombre}
+														</th>
+													))
+												}
+												<th
+													scope="col"
+													class="px-2 py-3 text-center align-bottom text-[10px] font-normal uppercase tracking-[0.18em] text-muted"
+												>
+													Total
+												</th>
+											</tr>
+										</thead>
+										<tbody>
+											{
+												cruce.filas.map((fila) => (
+													<tr class="border-b border-ink/20">
+														<th
+															scope="row"
+															class="sticky left-0 bg-paper py-3 pr-4 text-left font-serif text-base font-normal"
+														>
+															{fila.nombre}
+														</th>
+														{
+															fila.celdas.map((celda) => {
+																const intensidad = cruce.maximo ? celda.valor / cruce.maximo : 0;
+																return (
+																	<td
+																		class:list={[
+																			'px-2 py-3 text-center font-serif text-base',
+																			intensidad > 0.55 ? 'text-paper' : 'text-ink',
+																			!celda.valor && 'text-ink/25',
+																		]}
+																		style={
+																			celda.valor
+																				? `background-color: rgb(161 59 47 / ${(0.12 + 0.75 * intensidad).toFixed(2)})`
+																				: undefined
+																		}
+																	>
+																		{celda.valor || '·'}
+																	</td>
+																);
+															})
+														}
+														<td class="px-2 py-3 text-center font-serif text-base font-semibold">
+															{fila.total}
+														</td>
+													</tr>
+												))
+											}
+										</tbody>
+										<tfoot>
+											<tr class="border-t-2 border-ink">
+												<th
+													scope="row"
+													class="sticky left-0 bg-paper py-3 pr-4 text-left text-[10px] font-normal uppercase tracking-[0.18em] text-muted"
+												>
+													Total
+												</th>
+												{
+													cruce.columnas.map((columna) => (
+														<td class="px-2 py-3 text-center font-serif text-base font-semibold">
+															{columna.total}
+														</td>
+													))
+												}
+												<td class="px-2 py-3 text-center font-serif text-base font-semibold">
+													{cruce.total}
+												</td>
+											</tr>
+										</tfoot>
+									</table>
+								</div>
+
+								<div class="mt-12 grid gap-10 lg:grid-cols-[1fr_1.2fr]">
+									<div>
+										<h2 class="border-b border-ink pb-3 font-serif text-2xl">Combinaciones más densas</h2>
+										{
+											destacadas.length === 0 ? (
+												<p class="mt-4 font-serif text-base text-muted">No hay combinaciones con contenidos.</p>
+											) : (
+												<ol class="divide-y divide-ink/20">
+													{destacadas.map((celda, indice) => (
+														<li class="grid grid-cols-[auto_1fr_auto] items-baseline gap-4 py-4">
+															<span class="font-serif text-2xl text-ink/30">
+																{String(indice + 1).padStart(2, '0')}
+															</span>
+															<p class="font-serif text-lg leading-tight">
+																{celda.fila}
+																<span class="text-muted"> × </span>
+																{celda.columna}
+															</p>
+															<span class="font-serif text-2xl text-accent">{celda.valor}</span>
+														</li>
+													))}
+												</ol>
+											)
+										}
+									</div>
+
+									<div>
+										<h2 class="border-b border-ink pb-3 font-serif text-2xl">Lectura del cruce</h2>
+										<dl class="mt-4 divide-y divide-ink/15 text-sm">
+											<div class="flex justify-between gap-6 py-3">
+												<dt class="text-[10px] uppercase tracking-[0.18em] text-muted">Filas</dt>
+												<dd class="font-serif text-base">{cruce.filas.length} {cruce.dimensionFila.toLowerCase()}</dd>
+											</div>
+											<div class="flex justify-between gap-6 py-3">
+												<dt class="text-[10px] uppercase tracking-[0.18em] text-muted">Columnas</dt>
+												<dd class="font-serif text-base">{cruce.columnas.length} {cruce.dimensionColumna.toLowerCase()}</dd>
+											</div>
+											<div class="flex justify-between gap-6 py-3">
+												<dt class="text-[10px] uppercase tracking-[0.18em] text-muted">Celda máxima</dt>
+												<dd class="font-serif text-base">{cruce.maximo} contenidos</dd>
+											</div>
+											<div class="flex justify-between gap-6 py-3">
+												<dt class="text-[10px] uppercase tracking-[0.18em] text-muted">Sin asignar</dt>
+												<dd class="font-serif text-base">
+													{cruce.filas.find((f) => f.nombre === 'Sin asignar')?.total ?? 0} en filas
+												</dd>
+											</div>
+										</dl>
+									</div>
+								</div>
+							</>
+						)
+					}
+				</section>
+				<section class="border-t-4 border-double border-ink py-12">
+					<p class="text-[11px] font-semibold uppercase tracking-[0.28em] text-accent">
+						Dos fuentes, una clave
+					</p>
+					<h2 class="mt-3 font-serif text-3xl tracking-tight sm:text-4xl">
+						Catálogo + analítica por contenido
+					</h2>
+					<p class="mt-4 max-w-2xl font-serif text-lg leading-relaxed text-muted">
+						Cada contenido del catálogo (<code class="text-sm">id</code>) se une con su registro de
+						analítica (<code class="text-sm">contenidoId</code>). Los contenidos sin registro
+						aparecen igualmente, y los registros de analítica sin contenido se listan aparte.
+					</p>
+
+					<dl class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
+						<div class="border border-ink/20 p-4">
+							<dt class="text-[10px] uppercase tracking-[0.18em] text-muted">Catálogo</dt>
+							<dd class="mt-2 font-serif text-3xl">{items.length}</dd>
+						</div>
+						<div class="border border-ink/20 p-4">
+							<dt class="text-[10px] uppercase tracking-[0.18em] text-muted">Coinciden</dt>
+							<dd class="mt-2 font-serif text-3xl text-accent">{union.coinciden}</dd>
+						</div>
+						<div class="border border-ink/20 p-4">
+							<dt class="text-[10px] uppercase tracking-[0.18em] text-muted">Sin analítica</dt>
+							<dd class="mt-2 font-serif text-3xl">{union.sinCoincidencia}</dd>
+						</div>
+						<div class="border border-ink/20 p-4">
+							<dt class="text-[10px] uppercase tracking-[0.18em] text-muted">Huérfanos</dt>
+							<dd class="mt-2 font-serif text-3xl">{union.huerfanos.length}</dd>
+						</div>
+					</dl>
+
+					<div class="mt-10 overflow-x-auto">
+						<table class="w-full min-w-[720px] border-collapse text-left">
+							<caption class="sr-only">Contenidos del catálogo unidos con su analítica</caption>
+							<thead>
+								<tr class="border-b border-ink text-[10px] font-normal uppercase tracking-[0.18em] text-muted">
+									<th scope="col" class="py-3 pr-4 font-normal">Contenido</th>
+									<th scope="col" class="py-3 pr-4 font-normal">Categoría</th>
+									<th scope="col" class="py-3 pr-4 text-right font-normal">Lecturas</th>
+									<th scope="col" class="py-3 pr-4 text-right font-normal">Descargas</th>
+									<th scope="col" class="py-3 pr-4 text-right font-normal">Valoración</th>
+									<th scope="col" class="py-3 font-normal">Última lectura</th>
+								</tr>
+							</thead>
+							<tbody>
+								{
+									filasUnion.map((fila) => (
+										<tr class="border-b border-ink/20 align-top">
+											<th scope="row" class="py-4 pr-4 font-serif text-base font-normal">
+												<a
+													href={`/catalogo/${encodeURIComponent(String(fila.id))}`}
+													class="transition-colors hover:text-accent"
+												>
+													{fila.titulo}
+												</a>
+											</th>
+											<td class="py-4 pr-4 text-[10px] uppercase tracking-[0.14em] text-muted">
+												{fila.categoriaNombre}
+											</td>
+											{
+												fila.complemento ? (
+													<>
+														<td class="py-4 pr-4 text-right font-serif text-base">
+															{fila.complemento.lecturas.toLocaleString('es-ES')}
+														</td>
+														<td class="py-4 pr-4 text-right font-serif text-base">
+															{fila.complemento.descargas.toLocaleString('es-ES')}
+														</td>
+														<td class="py-4 pr-4 text-right font-serif text-base">
+															{fila.complemento.valoracion.toFixed(1)} / 5
+														</td>
+														<td class="py-4 text-[10px] uppercase tracking-[0.14em] text-muted">
+															{fila.complemento.ultimaLectura}
+														</td>
+													</>
+												) : (
+													<td
+														colspan="4"
+														class="py-4 text-[10px] uppercase tracking-[0.14em] text-ink/40"
+													>
+														Sin datos de analítica
+													</td>
+												)
+											}
+										</tr>
+									))
+								}
+							</tbody>
+						</table>
+					</div>
+
+					{
+						union.huerfanos.length > 0 && (
+							<div class="mt-10 border border-dashed border-ink/40 p-5">
+								<h3 class="text-[10px] uppercase tracking-[0.2em] text-muted">
+									Analítica sin contenido en el catálogo
+								</h3>
+								<ul class="mt-3 divide-y divide-ink/15 font-serif">
+									{union.huerfanos.map((huerfano) => (
+										<li class="flex flex-wrap justify-between gap-3 py-2 text-base">
+											<span class="break-all">{huerfano.contenidoId}</span>
+											<span class="text-muted">{huerfano.lecturas.toLocaleString('es-ES')} lecturas</span>
+										</li>
+									))}
+								</ul>
+							</div>
+						)
+					}
+				</section>
+			</main>
+
+			<footer class="border-t-4 border-double border-ink py-8">
+				<div
+					class="flex flex-col gap-3 text-[10px] uppercase tracking-[0.2em] text-muted sm:flex-row sm:items-center sm:justify-between"
+				>
+					<p class="font-serif text-lg normal-case tracking-normal text-ink">
+						Portal<span class="italic text-accent">N</span>
+					</p>
+					<a class="transition-colors hover:text-accent" href="/catalogo">Volver al catálogo</a>
+				</div>
+			</footer>
+		</div>
+	</body>
+</html>

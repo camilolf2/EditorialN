@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+@theme {
+	--font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+	--font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+	--color-paper: #f6f3ec;
+	--color-ink: #1a1a18;
+	--color-accent: #a13b2f;
+	--color-muted: #6b655c;
+}
+
+dialog::backdrop {
+	background: rgb(26 26 24 / 0.65);
+}

@@ -1,0 +1,234 @@
+---
+import '../styles/global.css';
+import { combinarFuentes } from '../lib/cruces.js';
+import { obtenerCatalogo, obtenerMetricas } from '../lib/catalogo-cliente.js';
+
+const { items, entidades } = await obtenerCatalogo(Astro.url.origin);
+const metricas = await obtenerMetricas(Astro.url.origin);
+
+const fuentes = {
+	catalogo: { nombre: 'Catálogo de contenidos', registros: items, clave: 'id' },
+	analitica: { nombre: 'Analítica por contenido', registros: metricas.registros, clave: 'contenidoId' },
+	autores: { nombre: 'Autores', registros: entidades.autores ?? [], clave: 'id' },
+	categorias: { nombre: 'Categorías', registros: entidades.categorias ?? [], clave: 'id' },
+	series: { nombre: 'Series y colecciones', registros: entidades.series ?? [], clave: 'id' },
+};
+
+const EXCLUIR = new Set(['descripcion', 'bio', 'portada', 'enlace', 'actualizado']);
+
+function camposDe(registros) {
+	const primero = registros[0] ?? {};
+	return Object.keys(primero).filter(
+		(campo) => !EXCLUIR.has(campo) && (primero[campo] === null || typeof primero[campo] !== 'object'),
+	);
+}
+
+const parametros = Astro.url.searchParams;
+const fuenteValida = (valor, defecto) =>
+	valor && Object.hasOwn(fuentes, valor) ? valor : defecto;
+
+const idA = fuenteValida(parametros.get('fuenteA'), 'catalogo');
+const idB = fuenteValida(parametros.get('fuenteB'), 'analitica');
+const camposA = camposDe(fuentes[idA].registros);
+const camposB = camposDe(fuentes[idB].registros);
+
+const campoA = camposA.includes(parametros.get('campoA'))
+	? parametros.get('campoA')
+	: camposA.includes(fuentes[idA].clave)
+		? fuentes[idA].clave
+		: camposA[0];
+const campoB = camposB.includes(parametros.get('campoB'))
+	? parametros.get('campoB')
+	: camposB.includes(fuentes[idB].clave)
+		? fuentes[idB].clave
+		: camposB[0];
+
+const tipo = parametros.get('tipo') === 'interna' ? 'interna' : 'izquierda';
+const cruce = combinarFuentes(
+	fuentes[idA].registros,
+	fuentes[idB].registros,
+	campoA,
+	campoB,
+	tipo,
+);
+
+const columnasA = camposA.slice(0, 4);
+const columnasB = camposB.slice(0, 4);
+
+const claseSelect =
+	'w-full border border-ink/30 bg-paper px-3 py-2 font-serif text-base outline-none focus:border-accent';
+const claseEtiqueta = 'text-[10px] uppercase tracking-[0.2em] text-muted';
+---
+
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="generator" content={Astro.generator} />
+		<meta name="description" content="Combina datos de dos fuentes de PortalN por un campo común." />
+		<title>Cruzar fuentes — PortalN</title>
+	</head>
+
+	<body class="min-h-screen bg-paper font-sans text-ink antialiased">
+		<div class="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
+			<header class="border-b-4 border-double border-ink">
+				<div
+					class="flex items-center justify-between gap-4 border-b border-ink/25 py-3 text-[10px] uppercase tracking-[0.25em] text-muted sm:text-xs"
+				>
+					<a class="transition-colors hover:text-accent" href="/">← Volver a la portada</a>
+					<a class="transition-colors hover:text-accent" href="/cruces">Cruces</a>
+				</div>
+				<div class="py-10 text-center">
+					<a href="/" class="font-serif text-5xl font-black leading-none tracking-[-0.07em] sm:text-7xl">
+						Portal<span class="font-normal italic text-accent">N</span>
+					</a>
+					<p class="mt-3 text-[10px] uppercase tracking-[0.35em] text-muted sm:text-xs">
+						Cruzar fuentes de datos
+					</p>
+				</div>
+			</header>
+
+			<main>
+				<section class="border-b border-ink/25 py-10">
+					<p class="text-[11px] font-semibold uppercase tracking-[0.28em] text-accent">Combinación de datos</p>
+					<h1 class="mt-3 font-serif text-4xl tracking-tight sm:text-5xl">Relacionar dos fuentes</h1>
+					<p class="mt-4 max-w-2xl font-serif text-lg leading-relaxed text-muted">
+						Elige dos fuentes y el campo que tienen en común. Cada registro de la primera se
+						combina con los de la segunda cuyo valor coincide. Si cambias de fuente, pulsa
+						“Cruzar” para cargar sus campos.
+					</p>
+
+					<form
+						method="get"
+						class="mt-8 grid gap-4 border-y border-ink/25 py-5 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto] lg:items-end"
+					>
+						<div class="flex flex-col gap-2">
+							<label for="fuenteA" class={claseEtiqueta}>Fuente A</label>
+							<select id="fuenteA" name="fuenteA" class={claseSelect}>
+								{
+									Object.entries(fuentes).map(([id, fuente]) => (
+										<option value={id} selected={id === idA}>{fuente.nombre}</option>
+									))
+								}
+							</select>
+						</div>
+						<div class="flex flex-col gap-2">
+							<label for="campoA" class={claseEtiqueta}>Campo común A</label>
+							<select id="campoA" name="campoA" class={claseSelect}>
+								{camposA.map((campo) => <option value={campo} selected={campo === campoA}>{campo}</option>)}
+							</select>
+						</div>
+						<div class="flex flex-col gap-2">
+							<label for="fuenteB" class={claseEtiqueta}>Fuente B</label>
+							<select id="fuenteB" name="fuenteB" class={claseSelect}>
+								{
+									Object.entries(fuentes).map(([id, fuente]) => (
+										<option value={id} selected={id === idB}>{fuente.nombre}</option>
+									))
+								}
+							</select>
+						</div>
+						<div class="flex flex-col gap-2">
+							<label for="campoB" class={claseEtiqueta}>Campo común B</label>
+							<select id="campoB" name="campoB" class={claseSelect}>
+								{camposB.map((campo) => <option value={campo} selected={campo === campoB}>{campo}</option>)}
+							</select>
+						</div>
+						<div class="flex flex-col gap-2">
+							<label for="tipo" class={claseEtiqueta}>Tipo de cruce</label>
+							<select id="tipo" name="tipo" class={claseSelect}>
+								<option value="izquierda" selected={tipo === 'izquierda'}>Mantener todo de A</option>
+								<option value="interna" selected={tipo === 'interna'}>Solo coincidencias</option>
+							</select>
+						</div>
+						<button
+							type="submit"
+							class="border border-ink bg-ink px-5 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-paper transition-colors hover:border-accent hover:bg-accent sm:col-span-2 lg:col-span-1"
+						>
+							Cruzar
+						</button>
+					</form>
+				</section>
+
+				<section class="py-12">
+					<p class="font-serif text-lg">
+						<span class="font-semibold">{fuentes[idA].nombre}</span>.{campoA}
+						<span class="text-accent"> = </span>
+						<span class="font-semibold">{fuentes[idB].nombre}</span>.{campoB}
+					</p>
+
+					<dl class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+						<div class="border border-ink/20 p-4">
+							<dt class={claseEtiqueta}>Filas resultantes</dt>
+							<dd class="mt-2 font-serif text-3xl">{cruce.total}</dd>
+						</div>
+						<div class="border border-ink/20 p-4">
+							<dt class={claseEtiqueta}>Con pareja</dt>
+							<dd class="mt-2 font-serif text-3xl text-accent">{cruce.coinciden}</dd>
+						</div>
+						<div class="border border-ink/20 p-4">
+							<dt class={claseEtiqueta}>Sin pareja</dt>
+							<dd class="mt-2 font-serif text-3xl">{cruce.sinCoincidencia}</dd>
+						</div>
+						<div class="border border-ink/20 p-4">
+							<dt class={claseEtiqueta}>Registros en A</dt>
+							<dd class="mt-2 font-serif text-3xl">{fuentes[idA].registros.length}</dd>
+						</div>
+					</dl>
+
+					{
+						cruce.total === 0 ? (
+							<div class="mt-10 border border-dashed border-ink/40 px-6 py-16 text-center">
+								<p class="font-serif text-2xl">No hay filas que combinar con estos campos.</p>
+							</div>
+						) : (
+							<div class="mt-10 overflow-x-auto">
+								<table class="w-full min-w-[720px] border-collapse text-left">
+									<caption class="sr-only">Resultado de combinar {fuentes[idA].nombre} con {fuentes[idB].nombre}</caption>
+									<thead>
+										<tr class="border-b border-ink text-[10px] font-normal uppercase tracking-[0.18em] text-muted">
+											{columnasA.map((campo) => (
+												<th scope="col" class="py-3 pr-4 font-normal">A · {campo}</th>
+											))}
+											{columnasB.map((campo) => (
+												<th scope="col" class="py-3 pr-4 font-normal text-accent">B · {campo}</th>
+											))}
+										</tr>
+									</thead>
+									<tbody>
+										{cruce.filas.map((fila) => (
+											<tr class="border-b border-ink/20 align-top">
+												{columnasA.map((campo) => (
+													<td class="py-3 pr-4 font-serif text-base">{String(fila.a[campo] ?? '')}</td>
+												))}
+												{columnasB.map((campo) => (
+													<td class="py-3 pr-4 font-serif text-base">
+														{fila.b ? String(fila.b[campo] ?? '') : <span class="text-ink/35">—</span>}
+													</td>
+												))}
+											</tr>
+										))}
+									</tbody>
+								</table>
+							</div>
+						)
+					}
+				</section>
+			</main>
+
+			<footer class="border-t-4 border-double border-ink py-8">
+				<div
+					class="flex flex-col gap-3 text-[10px] uppercase tracking-[0.2em] text-muted sm:flex-row sm:items-center sm:justify-between"
+				>
+					<p class="font-serif text-lg normal-case tracking-normal text-ink">
+						Portal<span class="italic text-accent">N</span>
+					</p>
+					<a class="transition-colors hover:text-accent" href="/catalogo">Volver al catálogo</a>
+				</div>
+			</footer>
+		</div>
+	</body>
+</html>

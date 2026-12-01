@@ -1,0 +1,293 @@
+---
+import '../styles/global.css';
+import { filtrarItems, resolverItem } from '../lib/catalogo.js';
+import { obtenerCatalogo } from '../lib/catalogo-cliente.js';
+
+const { items, entidades, actualizado } = await obtenerCatalogo(Astro.url.origin);
+const parametros = Astro.url.searchParams;
+
+const filtros = {
+	q: parametros.get('q') ?? '',
+	categoria: parametros.get('categoria') ?? '',
+	etiqueta: parametros.get('etiqueta') ?? '',
+	serie: parametros.get('serie') ?? '',
+	estado: parametros.get('estado') ?? '',
+	orden: parametros.get('orden') ?? 'recientes',
+};
+
+const resultados = filtrarItems(items, filtros, entidades).map((item) =>
+	resolverItem(item, entidades, items),
+);
+
+const categorias = Array.isArray(entidades.categorias) ? entidades.categorias : [];
+const etiquetasEntidad = Array.isArray(entidades.etiquetas) ? entidades.etiquetas : [];
+const series = Array.isArray(entidades.series) ? entidades.series : [];
+const estados = Array.isArray(entidades.estados) ? entidades.estados : [];
+---
+
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="generator" content={Astro.generator} />
+		<meta name="description" content="Catálogo de contenidos digitales de PortalN." />
+		<title>Catálogo — PortalN</title>
+	</head>
+
+	<body class="min-h-screen bg-paper font-sans text-ink antialiased">
+		<div class="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
+			<header class="border-b-4 border-double border-ink">
+				<div
+					class="flex items-center justify-between gap-4 border-b border-ink/25 py-3 text-[10px] uppercase tracking-[0.25em] text-muted sm:text-xs"
+				>
+					<a class="transition-colors hover:text-accent" href="/">← Volver a la portada</a>
+					<a class="transition-colors hover:text-accent" href="/admin">Administrar catálogo</a>
+				</div>
+				<div class="py-10 text-center">
+					<a
+						href="/"
+						class="font-serif text-5xl font-black leading-none tracking-[-0.07em] sm:text-7xl"
+					>
+						Portal<span class="font-normal italic text-accent">N</span>
+					</a>
+					<p class="mt-3 text-[10px] uppercase tracking-[0.35em] text-muted sm:text-xs">
+						Catálogo de contenidos digitales
+					</p>
+				</div>
+			</header>
+
+			<main>
+				<section class="border-b border-ink/25 py-10">
+					<div class="flex flex-wrap items-end justify-between gap-4">
+						<div>
+							<p class="text-[11px] font-semibold uppercase tracking-[0.28em] text-accent">
+								Consulta · {resultados.length} de {items.length} contenidos
+							</p>
+							<h1 class="mt-3 font-serif text-4xl tracking-tight sm:text-5xl">
+								Explorar el catálogo
+							</h1>
+						</div>
+						<p class="text-[10px] uppercase tracking-[0.18em] text-muted">
+							{actualizado
+								? `Actualizado: ${new Date(actualizado).toLocaleDateString('es-ES')}`
+								: 'Sin fecha de actualización'}
+						</p>
+					</div>
+
+					<form
+						method="get"
+						class="mt-8 grid gap-4 border-y border-ink/25 py-5 sm:grid-cols-2 lg:grid-cols-3"
+					>
+						<div class="flex flex-col gap-2">
+							<label for="q" class="text-[10px] uppercase tracking-[0.2em] text-muted">
+								Buscar
+							</label>
+							<input
+								id="q"
+								name="q"
+								type="search"
+								value={filtros.q}
+								placeholder="Título, autor, etiqueta…"
+								class="w-full border border-ink/30 bg-transparent px-3 py-2 font-serif text-base outline-none focus:border-accent"
+							/>
+						</div>
+
+						<div class="flex flex-col gap-2">
+							<label for="categoria" class="text-[10px] uppercase tracking-[0.2em] text-muted">
+								Categoría
+							</label>
+							<select
+								id="categoria"
+								name="categoria"
+								class="w-full border border-ink/30 bg-paper px-3 py-2 font-serif text-base outline-none focus:border-accent"
+							>
+								<option value="">Todas las categorías</option>
+								{
+									categorias.map((categoria) => (
+										<option value={categoria.id} selected={filtros.categoria === categoria.id}>
+											{categoria.nombre}
+										</option>
+									))
+								}
+							</select>
+						</div>
+
+						<div class="flex flex-col gap-2">
+							<label for="etiqueta" class="text-[10px] uppercase tracking-[0.2em] text-muted">
+								Etiqueta
+							</label>
+							<select
+								id="etiqueta"
+								name="etiqueta"
+								class="w-full border border-ink/30 bg-paper px-3 py-2 font-serif text-base outline-none focus:border-accent"
+							>
+								<option value="">Todas las etiquetas</option>
+								{
+									etiquetasEntidad.map((etiqueta) => (
+										<option value={etiqueta.id} selected={filtros.etiqueta === etiqueta.id}>
+											{etiqueta.nombre}
+										</option>
+									))
+								}
+							</select>
+						</div>
+
+						<div class="flex flex-col gap-2">
+							<label for="serie" class="text-[10px] uppercase tracking-[0.2em] text-muted">
+								Serie o colección
+							</label>
+							<select
+								id="serie"
+								name="serie"
+								class="w-full border border-ink/30 bg-paper px-3 py-2 font-serif text-base outline-none focus:border-accent"
+							>
+								<option value="">Todas las series</option>
+								{
+									series.map((serie) => (
+										<option value={serie.id} selected={filtros.serie === serie.id}>
+											{serie.nombre}
+										</option>
+									))
+								}
+							</select>
+						</div>
+
+						<div class="flex flex-col gap-2">
+							<label for="estado" class="text-[10px] uppercase tracking-[0.2em] text-muted">
+								Estado de publicación
+							</label>
+							<select
+								id="estado"
+								name="estado"
+								class="w-full border border-ink/30 bg-paper px-3 py-2 font-serif text-base outline-none focus:border-accent"
+							>
+								<option value="">Todos los estados</option>
+								{
+									estados.map((estado) => (
+										<option value={estado.id} selected={filtros.estado === estado.id}>
+											{estado.nombre}
+										</option>
+									))
+								}
+							</select>
+						</div>
+
+						<div class="flex flex-col gap-2">
+							<label for="orden" class="text-[10px] uppercase tracking-[0.2em] text-muted">
+								Ordenar por
+							</label>
+							<select
+								id="orden"
+								name="orden"
+								class="w-full border border-ink/30 bg-paper px-3 py-2 font-serif text-base outline-none focus:border-accent"
+							>
+								<option value="recientes" selected={filtros.orden === 'recientes'}>
+									Año (más reciente)
+								</option>
+								<option value="titulo" selected={filtros.orden === 'titulo'}>Título</option>
+								<option value="categoria" selected={filtros.orden === 'categoria'}>
+									Categoría
+								</option>
+							</select>
+						</div>
+
+						<button
+							type="submit"
+							class="border border-ink bg-ink px-5 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-paper transition-colors hover:border-accent hover:bg-accent sm:col-span-2 lg:col-span-3 lg:justify-self-start"
+						>
+							Aplicar filtros
+						</button>
+					</form>
+				</section>
+
+				<section class="py-12">
+					{
+						resultados.length === 0 ? (
+							<div class="border border-dashed border-ink/40 px-6 py-16 text-center">
+								<p class="font-serif text-2xl">No hay contenidos con esos filtros.</p>
+								<p class="mt-2 text-xs uppercase tracking-[0.18em] text-muted">
+									Prueba con otra búsqueda o <a class="underline decoration-accent" href="/catalogo">limpia los filtros</a>.
+								</p>
+							</div>
+						) : (
+							<div class="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+								{
+									resultados.map((item, indice) => (
+										<article class="flex flex-col border-t border-ink/40 pt-5">
+											<div class="flex items-baseline justify-between gap-3 text-[10px] uppercase tracking-[0.2em] text-accent">
+												<span>{item.categoriaNombre}</span>
+												<span class="font-serif text-base text-ink/40">
+													{String(indice + 1).padStart(2, '0')}
+												</span>
+											</div>
+											<h2 class="mt-4 font-serif text-2xl leading-tight tracking-tight">
+												{item.titulo}
+											</h2>
+											<p class="mt-2 text-[10px] uppercase tracking-[0.18em] text-muted">
+												{item.autorNombre}
+												{item.anio ? ` · ${item.anio}` : ''}
+											</p>
+
+											<div class="mt-4 flex flex-wrap items-center gap-2">
+												<span
+													class:list={[
+														'px-2 py-1 text-[9px] uppercase tracking-[0.14em]',
+														item.estado === 'publicado'
+															? 'bg-accent text-paper'
+															: 'border border-ink/30 text-muted',
+													]}
+												>
+													{item.estadoNombre}
+												</span>
+												{item.serieNombre && (
+													<span class="border border-ink/20 px-2 py-1 text-[9px] uppercase tracking-[0.14em] text-muted">
+														{item.serieNombre}
+													</span>
+												)}
+											</div>
+
+											<p class="mt-4 flex-1 font-serif text-base leading-relaxed text-muted">
+												{item.descripcion || 'Sin descripción.'}
+											</p>
+
+											{item.etiquetasNombres.length > 0 && (
+												<ul class="mt-5 flex flex-wrap gap-2">
+													{item.etiquetasNombres.map((etiqueta: string) => (
+														<li class="border border-ink/20 px-2 py-1 text-[9px] uppercase tracking-[0.14em]">
+															{etiqueta}
+														</li>
+													))}
+												</ul>
+											)}
+
+											<a
+												href={`/catalogo/${encodeURIComponent(String(item.id))}`}
+												class="mt-6 inline-flex items-center gap-2 border-b border-accent pb-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-accent transition-colors hover:text-ink"
+											>
+												Ver contenido <span aria-hidden="true">→</span>
+											</a>
+										</article>
+									))
+								}
+							</div>
+						)
+					}
+				</section>
+			</main>
+
+			<footer class="border-t-4 border-double border-ink py-8">
+				<div
+					class="flex flex-col gap-3 text-[10px] uppercase tracking-[0.2em] text-muted sm:flex-row sm:items-center sm:justify-between"
+				>
+					<p class="font-serif text-lg normal-case tracking-normal text-ink">
+						Portal<span class="italic text-accent">N</span>
+					</p>
+					<a class="transition-colors hover:text-accent" href="/admin">Administrar catálogo</a>
+				</div>
+			</footer>
+		</div>
+	</body>
+</html>

@@ -1,0 +1,725 @@
+{
+  "actualizado": "2026-12-01T13:18:50.677Z",
+  "entidades": {
+    "autores": [
+      {
+        "id": "marina-vidal",
+        "nombre": "Marina Vidal",
+        "bio": "Autoría colaboradora de PortalN. Ha publicado textos sobre edición, cultura y diseño."
+      },
+      {
+        "id": "tomas-errazuriz",
+        "nombre": "Tomás Errázuriz",
+        "bio": "Autoría colaboradora de PortalN. Ha publicado textos sobre edición, cultura y diseño."
+      },
+      {
+        "id": "estudio-norte",
+        "nombre": "Estudio Norte",
+        "bio": "Autoría colaboradora de PortalN. Ha publicado textos sobre edición, cultura y diseño."
+      },
+      {
+        "id": "equipo-portaln",
+        "nombre": "Equipo PortalN",
+        "bio": "Autoría colaboradora de PortalN. Ha publicado textos sobre edición, cultura y diseño."
+      },
+      {
+        "id": "camila-ruiz",
+        "nombre": "Camila Ruiz",
+        "bio": "Autoría colaboradora de PortalN. Ha publicado textos sobre edición, cultura y diseño."
+      },
+      {
+        "id": "varios-autores",
+        "nombre": "Varios autores",
+        "bio": "Autoría colaboradora de PortalN. Ha publicado textos sobre edición, cultura y diseño."
+      },
+      {
+        "id": "lucia-ferrer",
+        "nombre": "Lucía Ferrer",
+        "bio": "Autoría colaboradora de PortalN. Ha publicado textos sobre edición, cultura y diseño."
+      },
+      {
+        "id": "andres-molina",
+        "nombre": "Andrés Molina",
+        "bio": "Autoría colaboradora de PortalN. Ha publicado textos sobre edición, cultura y diseño."
+      },
+      {
+        "id": "portaln-labs",
+        "nombre": "PortalN Labs",
+        "bio": "Autoría colaboradora de PortalN. Ha publicado textos sobre edición, cultura y diseño."
+      },
+      {
+        "id": "teresa-aguilera",
+        "nombre": "Teresa Aguilera",
+        "bio": "Autoría colaboradora de PortalN. Ha publicado textos sobre edición, cultura y diseño."
+      },
+      {
+        "id": "portaln",
+        "nombre": "PortalN",
+        "bio": "Autoría colaboradora de PortalN. Ha publicado textos sobre edición, cultura y diseño."
+      },
+      {
+        "id": "irene-salas",
+        "nombre": "Irene Salas",
+        "bio": "Autoría colaboradora de PortalN. Ha publicado textos sobre edición, cultura y diseño."
+      }
+    ],
+    "categorias": [
+      {
+        "id": "libro",
+        "nombre": "Libro",
+        "descripcion": "Contenidos de la categoría Libro en el catálogo de PortalN."
+      },
+      {
+        "id": "ensayo",
+        "nombre": "Ensayo",
+        "descripcion": "Contenidos de la categoría Ensayo en el catálogo de PortalN."
+      },
+      {
+        "id": "curso",
+        "nombre": "Curso",
+        "descripcion": "Contenidos de la categoría Curso en el catálogo de PortalN."
+      },
+      {
+        "id": "plantilla",
+        "nombre": "Plantilla",
+        "descripcion": "Contenidos de la categoría Plantilla en el catálogo de PortalN."
+      },
+      {
+        "id": "podcast",
+        "nombre": "Podcast",
+        "descripcion": "Contenidos de la categoría Podcast en el catálogo de PortalN."
+      },
+      {
+        "id": "coleccion",
+        "nombre": "Colección",
+        "descripcion": "Contenidos de la categoría Colección en el catálogo de PortalN."
+      },
+      {
+        "id": "articulo",
+        "nombre": "Artículo",
+        "descripcion": "Contenidos de la categoría Artículo en el catálogo de PortalN."
+      },
+      {
+        "id": "guia",
+        "nombre": "Guía",
+        "descripcion": "Contenidos de la categoría Guía en el catálogo de PortalN."
+      },
+      {
+        "id": "entrevista",
+        "nombre": "Entrevista",
+        "descripcion": "Contenidos de la categoría Entrevista en el catálogo de PortalN."
+      },
+      {
+        "id": "informe",
+        "nombre": "Informe",
+        "descripcion": "Contenidos de la categoría Informe en el catálogo de PortalN."
+      }
+    ],
+    "etiquetas": [
+      {
+        "id": "diseno",
+        "nombre": "diseño"
+      },
+      {
+        "id": "tipografia",
+        "nombre": "tipografía"
+      },
+      {
+        "id": "edicion",
+        "nombre": "edición"
+      },
+      {
+        "id": "cultura",
+        "nombre": "cultura"
+      },
+      {
+        "id": "archivos",
+        "nombre": "archivos"
+      },
+      {
+        "id": "web",
+        "nombre": "web"
+      },
+      {
+        "id": "curso",
+        "nombre": "curso"
+      },
+      {
+        "id": "plantilla",
+        "nombre": "plantilla"
+      },
+      {
+        "id": "audio",
+        "nombre": "audio"
+      },
+      {
+        "id": "atencion",
+        "nombre": "atención"
+      },
+      {
+        "id": "literatura",
+        "nombre": "literatura"
+      },
+      {
+        "id": "antologia",
+        "nombre": "antología"
+      },
+      {
+        "id": "ciudad",
+        "nombre": "ciudad"
+      },
+      {
+        "id": "ensayo",
+        "nombre": "ensayo"
+      },
+      {
+        "id": "ritmo",
+        "nombre": "ritmo"
+      },
+      {
+        "id": "entrevistas",
+        "nombre": "entrevistas"
+      },
+      {
+        "id": "datos",
+        "nombre": "datos"
+      },
+      {
+        "id": "lectura",
+        "nombre": "lectura"
+      },
+      {
+        "id": "informe",
+        "nombre": "informe"
+      },
+      {
+        "id": "voces",
+        "nombre": "voces"
+      },
+      {
+        "id": "taller",
+        "nombre": "taller"
+      },
+      {
+        "id": "libros",
+        "nombre": "libros"
+      },
+      {
+        "id": "color",
+        "nombre": "color"
+      },
+      {
+        "id": "historias",
+        "nombre": "historias"
+      },
+      {
+        "id": "lenguaje",
+        "nombre": "lenguaje"
+      },
+      {
+        "id": "planificacion",
+        "nombre": "planificación"
+      },
+      {
+        "id": "escritura",
+        "nombre": "escritura"
+      },
+      {
+        "id": "revista",
+        "nombre": "revista"
+      },
+      {
+        "id": "correccion",
+        "nombre": "corrección"
+      }
+    ],
+    "series": [
+      {
+        "id": "cuadernos-de-edicion",
+        "nombre": "Cuadernos de edición",
+        "descripcion": "Métodos y criterios para editar con intención."
+      },
+      {
+        "id": "archivos-y-memoria",
+        "nombre": "Archivos y memoria",
+        "descripcion": "Colecciones que guardan y devuelven la memoria cultural."
+      },
+      {
+        "id": "voz-y-audio",
+        "nombre": "Voz y audio",
+        "descripcion": "Contenidos sonoros y conversaciones de la revista."
+      },
+      {
+        "id": "ciudad-y-atencion",
+        "nombre": "Ciudad y atención",
+        "descripcion": "Ensayos sobre mirar, habitar y detenerse."
+      },
+      {
+        "id": "laboratorio-portaln",
+        "nombre": "Laboratorio PortalN",
+        "descripcion": "Plantillas, informes y herramientas de la revista."
+      }
+    ],
+    "estados": [
+      {
+        "id": "publicado",
+        "nombre": "Publicado",
+        "descripcion": "Disponible para consulta pública."
+      },
+      {
+        "id": "programado",
+        "nombre": "Programado",
+        "descripcion": "Listo para publicar en una fecha posterior."
+      },
+      {
+        "id": "borrador",
+        "nombre": "Borrador",
+        "descripcion": "Trabajo en curso, aún no definitivo."
+      },
+      {
+        "id": "archivado",
+        "nombre": "Archivado",
+        "descripcion": "Consultable pero fuera de la edición actual."
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "manual-de-tipografia",
+      "titulo": "Manual de tipografía para editores",
+      "categoria": "libro",
+      "autor": "marina-vidal",
+      "descripcion": "Una guía práctica para tomar decisiones tipográficas con criterio, desde la portada hasta el último pie de página.",
+      "anio": 2026,
+      "etiquetas": [
+        "diseno",
+        "tipografia",
+        "edicion"
+      ],
+      "serie": "archivos-y-memoria",
+      "relacionados": [
+        "guia-de-ritmo-editorial",
+        "diccionario-de-margenes"
+      ],
+      "estado": "publicado",
+      "enlace": "",
+      "portada": "",
+      "destacado": true
+    },
+    {
+      "id": "archivos-que-respiran",
+      "titulo": "Archivos que respiran",
+      "categoria": "ensayo",
+      "autor": "tomas-errazuriz",
+      "descripcion": "Una exploración de las bibliotecas, los catálogos y los objetos que guardan memoria.",
+      "anio": 2025,
+      "etiquetas": [
+        "cultura",
+        "archivos"
+      ],
+      "serie": "archivos-y-memoria",
+      "relacionados": [
+        "el-libro-como-objeto",
+        "la-pausa-como-metodo"
+      ],
+      "estado": "publicado",
+      "enlace": "",
+      "portada": "",
+      "destacado": true
+    },
+    {
+      "id": "curso-edicion-digital",
+      "titulo": "Curso de edición digital",
+      "categoria": "curso",
+      "autor": "estudio-norte",
+      "descripcion": "Ocho lecciones para publicar en la web con ritmo, jerarquía y una voz reconocible.",
+      "anio": 2026,
+      "etiquetas": [
+        "edicion",
+        "web",
+        "curso"
+      ],
+      "serie": "cuadernos-de-edicion",
+      "relacionados": [
+        "taller-de-rejilla",
+        "manual-de-tipografia"
+      ],
+      "estado": "publicado",
+      "enlace": "",
+      "portada": "",
+      "destacado": true
+    },
+    {
+      "id": "plantilla-portal-n",
+      "titulo": "Plantilla editorial PortalN",
+      "categoria": "plantilla",
+      "autor": "equipo-portaln",
+      "descripcion": "Sistema de rejilla y estilos para numerosos artículos largos, con versiones impresa y web.",
+      "anio": 2026,
+      "etiquetas": [
+        "plantilla",
+        "diseno"
+      ],
+      "serie": "laboratorio-portaln",
+      "relacionados": [
+        "calendario-editorial-2027",
+        "curso-edicion-digital"
+      ],
+      "estado": "borrador",
+      "enlace": "",
+      "portada": "",
+      "destacado": false
+    },
+    {
+      "id": "podcast-la-forma-de-mirar",
+      "titulo": "La forma de mirar",
+      "categoria": "podcast",
+      "autor": "camila-ruiz",
+      "descripcion": "Conversaciones sobre atención, imagen y lentitud en la cultura contemporánea.",
+      "anio": 2025,
+      "etiquetas": [
+        "cultura",
+        "audio",
+        "atencion"
+      ],
+      "serie": "voz-y-audio",
+      "relacionados": [
+        "bajo-el-linoleo",
+        "la-ciudad-como-texto"
+      ],
+      "estado": "publicado",
+      "enlace": "",
+      "portada": "",
+      "destacado": false
+    },
+    {
+      "id": "antologia-margenes",
+      "titulo": "Antología de márgenes",
+      "categoria": "coleccion",
+      "autor": "varios-autores",
+      "descripcion": "Textos breves que nacieron en los márgenes de libros ajenos y decidieron quedarse.",
+      "anio": 2024,
+      "etiquetas": [
+        "literatura",
+        "antologia"
+      ],
+      "serie": "archivos-y-memoria",
+      "relacionados": [
+        "atlas-de-voces",
+        "archivo-sonoro-de-la-revista"
+      ],
+      "estado": "archivado",
+      "enlace": "",
+      "portada": "",
+      "destacado": false
+    },
+    {
+      "id": "la-ciudad-como-texto",
+      "titulo": "La ciudad como texto",
+      "categoria": "articulo",
+      "autor": "lucia-ferrer",
+      "descripcion": "Cómo leer una ciudad como quien lee un libro: capítulos, márgenes y digresiones.",
+      "anio": 2026,
+      "etiquetas": [
+        "cultura",
+        "ciudad",
+        "ensayo"
+      ],
+      "serie": "ciudad-y-atencion",
+      "relacionados": [
+        "notas-sobre-el-color",
+        "podcast-la-forma-de-mirar"
+      ],
+      "estado": "publicado",
+      "enlace": "",
+      "portada": "",
+      "destacado": false
+    },
+    {
+      "id": "guia-de-ritmo-editorial",
+      "titulo": "Guía de ritmo editorial",
+      "categoria": "guia",
+      "autor": "equipo-portaln",
+      "descripcion": "Ejercicios para alternar textos largos, notas breves y pausas en una misma edición.",
+      "anio": 2026,
+      "etiquetas": [
+        "edicion",
+        "ritmo",
+        "diseno"
+      ],
+      "serie": "archivos-y-memoria",
+      "relacionados": [
+        "manual-de-correccion",
+        "entrevista-el-oficio-de-indexar"
+      ],
+      "estado": "publicado",
+      "enlace": "",
+      "portada": "",
+      "destacado": false
+    },
+    {
+      "id": "entrevista-el-oficio-de-indexar",
+      "titulo": "El oficio de indexar",
+      "categoria": "entrevista",
+      "autor": "andres-molina",
+      "descripcion": "Conversación con quien decide qué palabras quedan para encontrar un libro después.",
+      "anio": 2025,
+      "etiquetas": [
+        "entrevistas",
+        "archivos",
+        "edicion"
+      ],
+      "serie": "archivos-y-memoria",
+      "relacionados": [
+        "guia-de-ritmo-editorial",
+        "archivo-sonoro-de-la-revista"
+      ],
+      "estado": "publicado",
+      "enlace": "",
+      "portada": "",
+      "destacado": false
+    },
+    {
+      "id": "informe-de-lectura-2026",
+      "titulo": "Informe de lectura 2026",
+      "categoria": "informe",
+      "autor": "portaln-labs",
+      "descripcion": "Qué leemos, cuándo lo hacemos y qué abandonamos a mitad del camino.",
+      "anio": 2026,
+      "etiquetas": [
+        "datos",
+        "lectura",
+        "informe"
+      ],
+      "serie": "laboratorio-portaln",
+      "relacionados": [
+        "atlas-de-voces",
+        "entrevista-el-oficio-de-indexar"
+      ],
+      "estado": "publicado",
+      "enlace": "",
+      "portada": "",
+      "destacado": false
+    },
+    {
+      "id": "atlas-de-voces",
+      "titulo": "Atlas de voces",
+      "categoria": "coleccion",
+      "autor": "varios-autores",
+      "descripcion": "Doce relatos breves grabados por sus propios autores en distintas ciudades.",
+      "anio": 2024,
+      "etiquetas": [
+        "literatura",
+        "audio",
+        "voces"
+      ],
+      "serie": "voz-y-audio",
+      "relacionados": [
+        "antologia-margenes",
+        "archivo-sonoro-de-la-revista"
+      ],
+      "estado": "archivado",
+      "enlace": "",
+      "portada": "",
+      "destacado": false
+    },
+    {
+      "id": "taller-de-rejilla",
+      "titulo": "Taller de rejilla",
+      "categoria": "curso",
+      "autor": "estudio-norte",
+      "descripcion": "De la cuadrícula clásica a la rejilla irregular: seis ejercicios prácticos.",
+      "anio": 2025,
+      "etiquetas": [
+        "diseno",
+        "taller",
+        "web"
+      ],
+      "serie": "archivos-y-memoria",
+      "relacionados": [
+        "curso-edicion-digital",
+        "el-libro-como-objeto"
+      ],
+      "estado": "publicado",
+      "enlace": "",
+      "portada": "",
+      "destacado": false
+    },
+    {
+      "id": "el-libro-como-objeto",
+      "titulo": "El libro como objeto",
+      "categoria": "ensayo",
+      "autor": "teresa-aguilera",
+      "descripcion": "Papel, encuadernación y peso: una defensa de la materialidad editorial.",
+      "anio": 2024,
+      "etiquetas": [
+        "libros",
+        "diseno",
+        "cultura"
+      ],
+      "serie": "archivos-y-memoria",
+      "relacionados": [
+        "archivos-que-respiran",
+        "notas-sobre-el-color"
+      ],
+      "estado": "archivado",
+      "enlace": "",
+      "portada": "",
+      "destacado": false
+    },
+    {
+      "id": "notas-sobre-el-color",
+      "titulo": "Notas sobre el color",
+      "categoria": "articulo",
+      "autor": "marina-vidal",
+      "descripcion": "Una paleta no es una decisión estética: también es una forma de jerarquía.",
+      "anio": 2026,
+      "etiquetas": [
+        "diseno",
+        "color",
+        "edicion"
+      ],
+      "serie": "archivos-y-memoria",
+      "relacionados": [
+        "el-libro-como-objeto",
+        "guia-de-ritmo-editorial"
+      ],
+      "estado": "publicado",
+      "enlace": "",
+      "portada": "",
+      "destacado": false
+    },
+    {
+      "id": "bajo-el-linoleo",
+      "titulo": "Bajo el linóleo",
+      "categoria": "podcast",
+      "autor": "camila-ruiz",
+      "descripcion": "Historias que aparecen cuando se levanta el suelo de una redacción antigua.",
+      "anio": 2026,
+      "etiquetas": [
+        "audio",
+        "cultura",
+        "historias"
+      ],
+      "serie": "voz-y-audio",
+      "relacionados": [
+        "podcast-la-forma-de-mirar",
+        "el-libro-como-objeto"
+      ],
+      "estado": "publicado",
+      "enlace": "",
+      "portada": "",
+      "destacado": false
+    },
+    {
+      "id": "diccionario-de-margenes",
+      "titulo": "Diccionario de márgenes",
+      "categoria": "libro",
+      "autor": "tomas-errazuriz",
+      "descripcion": "Palabras que solo existen en los márgenes y que merecían un diccionario propio.",
+      "anio": 2023,
+      "etiquetas": [
+        "lenguaje",
+        "edicion",
+        "libros"
+      ],
+      "serie": "archivos-y-memoria",
+      "relacionados": [
+        "manual-de-tipografia",
+        "calendario-editorial-2027"
+      ],
+      "estado": "archivado",
+      "enlace": "",
+      "portada": "",
+      "destacado": false
+    },
+    {
+      "id": "calendario-editorial-2027",
+      "titulo": "Calendario editorial 2027",
+      "categoria": "plantilla",
+      "autor": "equipo-portaln",
+      "descripcion": "Plantilla para planificar números, plazos y pausas a lo largo de un año.",
+      "anio": 2026,
+      "etiquetas": [
+        "plantilla",
+        "edicion",
+        "planificacion"
+      ],
+      "serie": "laboratorio-portaln",
+      "relacionados": [
+        "plantilla-portal-n",
+        "diccionario-de-margenes"
+      ],
+      "estado": "publicado",
+      "enlace": "",
+      "portada": "",
+      "destacado": false
+    },
+    {
+      "id": "la-pausa-como-metodo",
+      "titulo": "La pausa como método",
+      "categoria": "ensayo",
+      "autor": "lucia-ferrer",
+      "descripcion": "Detenerse no es perder el hilo: es decidir por dónde continuar la escritura.",
+      "anio": 2025,
+      "etiquetas": [
+        "atencion",
+        "escritura",
+        "ensayo"
+      ],
+      "serie": "ciudad-y-atencion",
+      "relacionados": [
+        "archivos-que-respiran",
+        "el-libro-como-objeto"
+      ],
+      "estado": "borrador",
+      "enlace": "",
+      "portada": "",
+      "destacado": false
+    },
+    {
+      "id": "archivo-sonoro-de-la-revista",
+      "titulo": "Archivo sonoro de la revista",
+      "categoria": "coleccion",
+      "autor": "portaln",
+      "descripcion": "Todas las voces publicadas en los últimos tres números, reunidas en un solo archivo.",
+      "anio": 2026,
+      "etiquetas": [
+        "audio",
+        "archivos",
+        "revista"
+      ],
+      "serie": "voz-y-audio",
+      "relacionados": [
+        "atlas-de-voces",
+        "antologia-margenes"
+      ],
+      "estado": "publicado",
+      "enlace": "",
+      "portada": "",
+      "destacado": false
+    },
+    {
+      "id": "manual-de-correccion",
+      "titulo": "Manual de corrección",
+      "categoria": "guia",
+      "autor": "irene-salas",
+      "descripcion": "Criterios para corregir sin borrar la voz del texto ni su intención.",
+      "anio": 2025,
+      "etiquetas": [
+        "edicion",
+        "correccion",
+        "lenguaje"
+      ],
+      "serie": "archivos-y-memoria",
+      "relacionados": [
+        "guia-de-ritmo-editorial",
+        "diccionario-de-margenes"
+      ],
+      "estado": "programado",
+      "enlace": "",
+      "portada": "",
+      "destacado": false
+    }
+  ]
+}

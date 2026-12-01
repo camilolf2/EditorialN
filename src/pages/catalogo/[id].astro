@@ -1,0 +1,277 @@
+---
+import '../../styles/global.css';
+import { resolverItem } from '../../lib/catalogo.js';
+import {
+	obtenerCatalogo,
+	obtenerContenido,
+} from '../../lib/catalogo-cliente.js';
+
+const id = Astro.params.id ?? '';
+const { items, entidades } = await obtenerCatalogo(Astro.url.origin);
+const contenidoRaw = await obtenerContenido(Astro.url.origin, id);
+const contenido = contenidoRaw ? resolverItem(contenidoRaw, entidades, items) : null;
+
+if (!contenido) Astro.response.status = 404;
+
+const relacionados = contenidoRaw
+	? (Array.isArray(contenidoRaw.relacionados) ? contenidoRaw.relacionados : [])
+			.map((relacionadoId: string) => items.find((item) => item.id === relacionadoId))
+			.filter(Boolean)
+			.map((item) => resolverItem(item, entidades, items))
+	: [];
+
+const enlaceExterno = contenido?.enlace
+	? /^https?:\/\//i.test(contenido.enlace)
+		? contenido.enlace
+		: ''
+	: '';
+---
+
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="generator" content={Astro.generator} />
+		<meta
+			name="description"
+			content={contenido?.descripcion ?? 'Contenido no encontrado en el catálogo de PortalN.'}
+		/>
+		<title>
+			{contenido ? `${contenido.titulo} — PortalN` : 'Contenido no encontrado — PortalN'}
+		</title>
+	</head>
+
+	<body class="min-h-screen bg-paper font-sans text-ink antialiased">
+		<div class="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
+			<header class="border-b-4 border-double border-ink">
+				<div
+					class="flex items-center justify-between gap-4 border-b border-ink/25 py-3 text-[10px] uppercase tracking-[0.25em] text-muted sm:text-xs"
+				>
+					<a class="transition-colors hover:text-accent" href="/catalogo">← Volver al catálogo</a>
+					<a class="transition-colors hover:text-accent" href="/admin">Administrar</a>
+				</div>
+				<div class="py-8 text-center">
+					<a
+						href="/"
+						class="font-serif text-5xl font-black leading-none tracking-[-0.07em] sm:text-7xl"
+					>
+						Portal<span class="font-normal italic text-accent">N</span>
+					</a>
+					<p class="mt-3 text-[10px] uppercase tracking-[0.35em] text-muted sm:text-xs">
+						Catálogo de contenidos digitales
+					</p>
+				</div>
+			</header>
+
+			<main class="py-12">
+				{
+					!contenido ? (
+						<div class="border border-dashed border-ink/40 px-6 py-20 text-center">
+							<p class="text-[11px] font-semibold uppercase tracking-[0.28em] text-accent">
+								Error 404
+							</p>
+							<h1 class="mt-4 font-serif text-4xl sm:text-5xl">
+								Este contenido no está en el catálogo
+							</h1>
+							<p class="mx-auto mt-4 max-w-xl font-serif text-lg leading-relaxed text-muted">
+								Es posible que haya cambiado de identificador o que se haya borrado del catálogo.
+							</p>
+							<a
+								href="/catalogo"
+								class="mt-8 inline-block border-b border-accent pb-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-accent"
+							>
+								Explorar el catálogo →
+							</a>
+						</div>
+					) : (
+						<article>
+							<nav
+								aria-label="Ruta de navegación"
+								class="flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-[0.18em] text-muted"
+							>
+								<a class="transition-colors hover:text-accent" href="/catalogo">Catálogo</a>
+								<span aria-hidden="true">/</span>
+								<span>{contenido.categoriaNombre}</span>
+								<span aria-hidden="true">/</span>
+								<span class="text-ink">{contenido.id}</span>
+							</nav>
+
+							<div class="mt-8 max-w-4xl">
+								<div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-accent">
+									<span>{contenido.categoriaNombre}</span>
+									{contenido.anio && <span>· {contenido.anio}</span>}
+									<span
+										class:list={[
+											'px-2 py-1 text-[9px] tracking-[0.16em]',
+											contenido.estado === 'publicado'
+												? 'bg-accent text-paper'
+												: 'border border-ink/30 text-muted',
+										]}
+									>
+										{contenido.estadoNombre}
+									</span>
+								</div>
+								<h1 class="mt-4 font-serif text-5xl leading-[0.98] tracking-[-0.035em] sm:text-6xl lg:text-7xl">
+									{contenido.titulo}
+								</h1>
+								<p class="mt-6 font-serif text-xl leading-relaxed text-muted sm:text-2xl">
+									{contenido.descripcion || 'Sin descripción.'}
+								</p>
+								<div
+									class="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2 border-y border-ink/25 py-3 text-[10px] uppercase tracking-[0.2em] text-muted sm:text-xs"
+								>
+									<span class="text-ink">{contenido.autorNombre}</span>
+									<span aria-hidden="true" class="h-1 w-1 rounded-full bg-accent"></span>
+									<span>{contenido.serieNombre || 'Sin colección'}</span>
+									<span aria-hidden="true" class="h-1 w-1 rounded-full bg-accent"></span>
+									<span>{relacionados.length} relacionados</span>
+								</div>
+							</div>
+
+							<div class="mt-10 grid gap-12 lg:grid-cols-[1.6fr_1fr] lg:gap-14">
+								<div class="max-w-2xl">
+									<p
+										class="font-serif text-lg leading-[1.8] first-letter:float-left first-letter:mr-2 first-letter:mt-1 first-letter:text-7xl first-letter:font-black first-letter:leading-[0.75] first-letter:text-accent"
+									>
+										{contenido.descripcion || 'Sin descripción.'} Este contenido forma parte
+										de la serie <span class="italic">{contenido.serieNombre || 'PortalN'}</span>
+										y ha sido publicado bajo la categoría {contenido.categoriaNombre}.
+									</p>
+									<p class="mt-5 font-serif text-base leading-[1.85] text-muted">
+										La ficha reúne las entidades relacionadas —autoría, categoría, etiquetas,
+										serie, estado y artículos afines— para que puedas decidir si merece una
+										lectura completa.
+									</p>
+
+									{
+										contenido.autorBio && (
+											<aside class="mt-9 border-l-2 border-accent pl-5">
+												<h2 class="text-[10px] uppercase tracking-[0.2em] text-muted">
+													Sobre la autoría
+												</h2>
+												<p class="mt-2 font-serif text-lg leading-relaxed">
+													<span class="font-bold">{contenido.autorNombre}.</span>{' '}
+													{contenido.autorBio}
+												</p>
+											</aside>
+										)
+									}
+
+									<section class="mt-10 border-t border-ink">
+										<h2 class="border-b border-ink/25 py-3 font-serif text-xl">Ficha del contenido</h2>
+										<dl class="divide-y divide-ink/15 text-sm">
+											<div class="flex justify-between gap-6 py-3">
+												<dt class="text-[10px] uppercase tracking-[0.18em] text-muted">Categoría</dt>
+												<dd class="font-serif text-base">{contenido.categoriaNombre}</dd>
+											</div>
+											<div class="flex justify-between gap-6 py-3">
+												<dt class="text-[10px] uppercase tracking-[0.18em] text-muted">Autoría</dt>
+												<dd class="font-serif text-base">{contenido.autorNombre}</dd>
+											</div>
+											<div class="flex justify-between gap-6 py-3">
+												<dt class="text-[10px] uppercase tracking-[0.18em] text-muted">Serie / colección</dt>
+												<dd class="font-serif text-base">
+													{contenido.serieNombre || '—'}
+												</dd>
+											</div>
+											<div class="flex justify-between gap-6 py-3">
+												<dt class="text-[10px] uppercase tracking-[0.18em] text-muted">Estado</dt>
+												<dd class="font-serif text-base">{contenido.estadoNombre}</dd>
+											</div>
+											<div class="flex justify-between gap-6 py-3">
+												<dt class="text-[10px] uppercase tracking-[0.18em] text-muted">Año</dt>
+												<dd class="font-serif text-base">{contenido.anio || '—'}</dd>
+											</div>
+											<div class="flex justify-between gap-6 py-3">
+												<dt class="text-[10px] uppercase tracking-[0.18em] text-muted">Identificador</dt>
+												<dd class="break-all font-serif text-base">{contenido.id}</dd>
+											</div>
+										</dl>
+									</section>
+
+									{
+										contenido.etiquetasNombres.length > 0 && (
+											<div class="mt-8">
+												<h2 class="text-[10px] uppercase tracking-[0.2em] text-muted">
+													Etiquetas
+												</h2>
+												<ul class="mt-3 flex flex-wrap gap-2">
+													{contenido.etiquetasNombres.map((etiqueta: string) => (
+														<li class="border border-ink/20 px-2 py-1 text-[9px] uppercase tracking-[0.14em]">
+															{etiqueta}
+														</li>
+													))}
+												</ul>
+											</div>
+										)
+									}
+
+									{
+										enlaceExterno && (
+											<a
+												href={enlaceExterno}
+												target="_blank"
+												rel="noopener noreferrer"
+												class="mt-9 inline-flex items-center gap-2 border border-ink bg-ink px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-paper transition-colors hover:border-accent hover:bg-accent"
+											>
+												Abrir recurso externo <span aria-hidden="true">↗</span>
+											</a>
+										)
+									}
+								</div>
+
+								<aside class="border-t-4 border-double border-ink pt-5">
+									<h2 class="font-serif text-2xl">Artículos relacionados</h2>
+									{
+										relacionados.length === 0 ? (
+											<p class="mt-4 font-serif text-base leading-relaxed text-muted">
+												Este contenido todavía no tiene artículos relacionados.
+											</p>
+										) : (
+											<ul class="mt-4 divide-y divide-ink/20">
+												{
+													relacionados.map((relacionado) => (
+														<li class="py-4">
+															<a
+																href={`/catalogo/${encodeURIComponent(String(relacionado.id))}`}
+																class="group block"
+															>
+																<p class="text-[10px] uppercase tracking-[0.18em] text-accent">
+																	{relacionado.categoriaNombre}
+																</p>
+																<h3 class="mt-2 font-serif text-xl leading-tight transition-colors group-hover:text-accent">
+																	{relacionado.titulo}
+																</h3>
+																<p class="mt-1 text-[10px] uppercase tracking-[0.14em] text-muted">
+																	{relacionado.autorNombre}
+																</p>
+															</a>
+														</li>
+													))
+												}
+											</ul>
+										)
+									}
+								</aside>
+							</div>
+						</article>
+					)
+				}
+			</main>
+
+			<footer class="border-t-4 border-double border-ink py-8">
+				<div
+					class="flex flex-col gap-3 text-[10px] uppercase tracking-[0.2em] text-muted sm:flex-row sm:items-center sm:justify-between"
+				>
+					<p class="font-serif text-lg normal-case tracking-normal text-ink">
+						Portal<span class="italic text-accent">N</span>
+					</p>
+					<a class="transition-colors hover:text-accent" href="/catalogo">Volver al catálogo</a>
+				</div>
+			</footer>
+		</div>
+	</body>
+</html>

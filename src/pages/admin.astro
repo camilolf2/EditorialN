@@ -1,0 +1,343 @@
+---
+import '../styles/global.css';
+import CamposCatalogo from '../components/CamposCatalogo.astro';
+import { resolverItem } from '../lib/catalogo.js';
+import { obtenerCatalogo } from '../lib/catalogo-cliente.js';
+
+const { items, entidades, actualizado } = await obtenerCatalogo(Astro.url.origin);
+const resueltos = items.map((item) => resolverItem(item, entidades, items));
+---
+
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="generator" content={Astro.generator} />
+		<meta name="robots" content="noindex" />
+		<title>Administrar catálogo — PortalN</title>
+	</head>
+
+	<body class="min-h-screen bg-paper font-sans text-ink antialiased">
+		<div class="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
+			<header class="border-b-4 border-double border-ink">
+				<div
+					class="flex items-center justify-between gap-4 border-b border-ink/25 py-3 text-[10px] uppercase tracking-[0.25em] text-muted sm:text-xs"
+				>
+					<a class="transition-colors hover:text-accent" href="/">← Portada</a>
+					<a class="transition-colors hover:text-accent" href="/catalogo">Ver catálogo</a>
+				</div>
+				<div class="py-10">
+					<p class="text-[11px] font-semibold uppercase tracking-[0.28em] text-accent">
+						Panel de edición · sin autenticación
+					</p>
+					<h1 class="mt-3 font-serif text-4xl tracking-tight sm:text-5xl">
+						Administrar catálogo
+					</h1>
+					<p class="mt-3 max-w-2xl font-serif text-lg leading-relaxed text-muted">
+						{items.length} contenidos sincronizados con la API simulada
+						(<code class="text-sm">/api/externo/catalogo</code>).
+						{actualizado
+							? `Último cambio: ${new Date(actualizado).toLocaleString('es-ES')}.`
+							: ''}
+					</p>
+				</div>
+			</header>
+
+			<main class="py-12">
+				<p
+					id="estado"
+					role="status"
+					aria-live="polite"
+					class="mb-8 hidden border border-ink/30 px-4 py-3 text-xs uppercase tracking-[0.16em]"
+				></p>
+
+				<section class="grid gap-12 lg:grid-cols-[1fr_1.15fr] lg:gap-14">
+					<div>
+						<div class="flex items-baseline justify-between border-b border-ink pb-3">
+							<h2 class="font-serif text-2xl">Añadir contenido</h2>
+							<span class="text-[10px] uppercase tracking-[0.2em] text-muted">Nuevo</span>
+						</div>
+						<form id="form-nuevo" class="mt-6">
+							<CamposCatalogo prefijo="nuevo" entidades={entidades} items={items} />
+							<button
+								type="submit"
+								class="mt-7 border border-ink bg-ink px-6 py-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-paper transition-colors hover:border-accent hover:bg-accent"
+							>
+								Guardar contenido
+							</button>
+						</form>
+					</div>
+
+					<div>
+						<div class="flex items-baseline justify-between border-b border-ink pb-3">
+							<h2 class="font-serif text-2xl">Contenidos</h2>
+							<span class="text-[10px] uppercase tracking-[0.2em] text-muted">
+								{items.length} registros
+							</span>
+						</div>
+
+						{
+							items.length === 0 ? (
+								<p class="mt-6 border border-dashed border-ink/40 px-5 py-12 text-center font-serif text-xl text-muted">
+									El catálogo está vacío. Añade el primer contenido.
+								</p>
+							) : (
+								<div class="mt-6 overflow-x-auto">
+									<table class="w-full min-w-[640px] border-collapse text-left">
+										<thead>
+											<tr class="border-b border-ink/40 text-[9px] uppercase tracking-[0.2em] text-muted">
+												<th class="py-2 pr-3 font-normal">Contenido</th>
+												<th class="py-2 pr-3 font-normal">Entidades</th>
+												<th class="py-2 pr-3 font-normal">Estado / año</th>
+												<th class="py-2 text-right font-normal">Acciones</th>
+											</tr>
+										</thead>
+										<tbody>
+											{
+												items.map((item, indice) => {
+													const vista = resueltos[indice];
+													return (
+														<tr class="border-b border-ink/20 align-top">
+															<td class="py-4 pr-3">
+																<p class="font-serif text-lg leading-tight">{item.titulo}</p>
+																<p class="mt-1 text-[10px] uppercase tracking-[0.14em] text-muted">
+																	{vista.autorNombre}
+																</p>
+																<div class="mt-2 flex flex-wrap gap-1">
+																	{item.destacado && (
+																		<span class="bg-accent px-2 py-0.5 text-[9px] uppercase tracking-[0.14em] text-paper">
+																			Destacado
+																		</span>
+																	)}
+																	{(item.relacionados?.length ?? 0) > 0 && (
+																		<span class="border border-ink/20 px-2 py-0.5 text-[9px] uppercase tracking-[0.14em] text-muted">
+																			{item.relacionados.length} rel.
+																		</span>
+																	)}
+																</div>
+																<a
+																	href={`/catalogo/${encodeURIComponent(String(item.id))}`}
+																	class="mt-2 inline-block text-[9px] uppercase tracking-[0.14em] text-accent underline"
+																>
+																	Ver ficha →
+																</a>
+															</td>
+															<td class="py-4 pr-3 text-[10px] uppercase tracking-[0.14em] text-muted">
+																<p class="text-ink">{vista.categoriaNombre}</p>
+																<p>{vista.serieNombre || 'Sin serie'}</p>
+																<p class="mt-1 normal-case">
+																	{vista.etiquetasNombres.slice(0, 3).join(', ') || 'Sin etiquetas'}
+																	{vista.etiquetasNombres.length > 3 ? '…' : ''}
+																</p>
+															</td>
+															<td class="py-4 pr-3 text-[10px] uppercase tracking-[0.14em] text-muted">
+																<span
+																	class:list={[
+																		'block w-fit px-2 py-0.5',
+																		item.estado === 'publicado'
+																			? 'bg-accent text-paper'
+																			: 'border border-ink/30',
+																	]}
+																>
+																	{vista.estadoNombre}
+																</span>
+																<span class="mt-2 block">{item.anio || '—'}</span>
+															</td>
+															<td class="py-4 text-right whitespace-nowrap">
+																<button
+																	type="button"
+																	data-item={JSON.stringify(item)}
+																	class="editar text-[10px] uppercase tracking-[0.14em] underline decoration-accent underline-offset-4 transition-colors hover:text-accent"
+																>
+																	Editar
+																</button>
+																<button
+																	type="button"
+																	data-id={item.id}
+																	data-titulo={item.titulo}
+																	class="eliminar ml-3 text-[10px] uppercase tracking-[0.14em] text-muted underline underline-offset-4 transition-colors hover:text-accent"
+																>
+																	Borrar
+																</button>
+															</td>
+														</tr>
+													);
+												})
+											}
+										</tbody>
+									</table>
+								</div>
+							)
+						}
+					</div>
+				</section>
+			</main>
+
+			<footer class="border-t-4 border-double border-ink py-8">
+				<p class="text-[10px] uppercase tracking-[0.2em] text-muted">
+					PortalN · Los cambios viajan por la API externa simulada
+				</p>
+			</footer>
+		</div>
+
+		<dialog
+			id="editor"
+			class="w-[min(46rem,calc(100%-2rem))] max-h-[90vh] overflow-y-auto border-2 border-ink bg-paper p-6 text-ink sm:p-8"
+		>
+			<form id="form-editar">
+				<div class="flex items-baseline justify-between border-b border-ink pb-3">
+					<h2 class="font-serif text-2xl">Editar contenido</h2>
+					<span id="editar-id" class="text-[10px] uppercase tracking-[0.14em] text-muted"></span>
+				</div>
+				<div class="mt-6">
+					<CamposCatalogo prefijo="editar" entidades={entidades} items={items} />
+				</div>
+				<div class="mt-7 flex gap-3">
+					<button
+						type="submit"
+						class="border border-ink bg-ink px-5 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-paper transition-colors hover:border-accent hover:bg-accent"
+					>
+						Guardar cambios
+					</button>
+					<button
+						id="cancelar"
+						type="button"
+						class="border border-ink/40 px-5 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] transition-colors hover:border-accent hover:text-accent"
+					>
+						Cancelar
+					</button>
+				</div>
+			</form>
+		</dialog>
+
+		<script>
+			const estado = document.querySelector<HTMLElement>('#estado');
+
+			function notificar(texto: string, error = false) {
+				if (!estado) return;
+				estado.textContent = texto;
+				estado.className = error
+					? 'mb-8 block border border-accent bg-accent/10 px-4 py-3 text-xs uppercase tracking-[0.16em] text-accent'
+					: 'mb-8 block border border-ink/30 px-4 py-3 text-xs uppercase tracking-[0.16em]';
+			}
+
+			function datosDelFormulario(formulario: HTMLFormElement) {
+				const entrada: Record<string, unknown> = {};
+
+				formulario.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('[data-campo]').forEach((campo) => {
+					const clave = campo.dataset.campo ?? '';
+
+					if (campo.dataset.multiple === 'true' && campo instanceof HTMLSelectElement) {
+						entrada[clave] = [...campo.selectedOptions].map((opcion) => opcion.value);
+					} else if (campo instanceof HTMLInputElement && campo.type === 'checkbox') {
+						entrada[clave] = campo.checked;
+					} else {
+						entrada[clave] = campo.value;
+					}
+				});
+
+				entrada.anio = entrada.anio ? Number(entrada.anio) : null;
+				return entrada;
+			}
+
+			async function enviar(url: string, opciones: RequestInit) {
+				const respuesta = await fetch(url, opciones);
+				const cuerpo = await respuesta.json().catch(() => null);
+
+				if (!respuesta.ok || !cuerpo?.ok) {
+					throw new Error(cuerpo?.error?.message ?? 'No se pudo completar la petición.');
+				}
+
+				return cuerpo.data;
+			}
+
+			const formNuevo = document.querySelector<HTMLFormElement>('#form-nuevo');
+			formNuevo?.addEventListener('submit', async (evento) => {
+				evento.preventDefault();
+				const formulario = evento.currentTarget as HTMLFormElement;
+
+				try {
+					await enviar('/api/externo/catalogo', {
+						method: 'POST',
+						headers: { 'content-type': 'application/json' },
+						body: JSON.stringify(datosDelFormulario(formulario)),
+					});
+					notificar('Contenido añadido al catálogo.');
+					window.location.reload();
+				} catch (error) {
+					notificar(error instanceof Error ? error.message : 'Error inesperado.', true);
+				}
+			});
+
+			const editor = document.querySelector<HTMLDialogElement>('#editor');
+			const formEditar = document.querySelector<HTMLFormElement>('#form-editar');
+			const etiquetaId = document.querySelector<HTMLElement>('#editar-id');
+			let idEditando = '';
+
+			document.querySelectorAll<HTMLButtonElement>('.editar').forEach((boton) => {
+				boton.addEventListener('click', () => {
+					const item = JSON.parse(boton.dataset.item ?? '{}');
+					idEditando = String(item.id ?? '');
+
+					if (etiquetaId) etiquetaId.textContent = idEditando;
+
+					formEditar?.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('[data-campo]').forEach((campo) => {
+						const clave = campo.dataset.campo ?? '';
+
+						if (campo.dataset.multiple === 'true' && campo instanceof HTMLSelectElement) {
+							const valores = Array.isArray(item[clave]) ? item[clave].map(String) : [];
+							[...campo.options].forEach((opcion) => {
+								opcion.selected = valores.includes(opcion.value);
+							});
+						} else if (campo instanceof HTMLInputElement && campo.type === 'checkbox') {
+							campo.checked = Boolean(item[clave]);
+						} else {
+							campo.value = String(item[clave] ?? '');
+						}
+					});
+
+					editor?.showModal();
+				});
+			});
+
+			formEditar?.addEventListener('submit', async (evento) => {
+				evento.preventDefault();
+				const formulario = evento.currentTarget as HTMLFormElement;
+
+				try {
+					await enviar(`/api/externo/catalogo/${encodeURIComponent(idEditando)}`, {
+						method: 'PUT',
+						headers: { 'content-type': 'application/json' },
+						body: JSON.stringify(datosDelFormulario(formulario)),
+					});
+					notificar('Cambios guardados.');
+					window.location.reload();
+				} catch (error) {
+					notificar(error instanceof Error ? error.message : 'Error inesperado.', true);
+				}
+			});
+
+			document.querySelector('#cancelar')?.addEventListener('click', () => editor?.close());
+
+			document.querySelectorAll<HTMLButtonElement>('.eliminar').forEach((boton) => {
+				boton.addEventListener('click', async () => {
+					const id = boton.dataset.id ?? '';
+					const titulo = boton.dataset.titulo ?? 'este contenido';
+
+					if (!window.confirm(`¿Borrar «${titulo}» del catálogo?`)) return;
+
+					try {
+						await enviar(`/api/externo/catalogo/${encodeURIComponent(id)}`, { method: 'DELETE' });
+						notificar('Contenido borrado.');
+						window.location.reload();
+					} catch (error) {
+						notificar(error instanceof Error ? error.message : 'Error inesperado.', true);
+					}
+				});
+			});
+		</script>
+	</body>
+</html>
